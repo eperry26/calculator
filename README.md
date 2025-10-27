@@ -1,1 +1,1 @@
-# calculator
+This is a calculator made from scratch using javascript, hmtl, and css!
