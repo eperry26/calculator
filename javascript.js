@@ -1,3 +1,8 @@
+let num1 = 1;
+let num2 = 1;
+let operator = '';
+
+
 // Functions for add, subtract, multiply, and divide
 // Add
 function add(num1, num2) {
@@ -24,4 +29,17 @@ function divide(num1, num2) {
     }
 }
 
-console.log(divide(99,0))
+function operate(num1, num2, operator) {
+    if (operator == '+') {
+        return add(num1, num2)
+    }
+    else if (operator == '-') {
+        return subtract(num1, num2)
+    }
+    else if (operator == '*') {
+        return multiply(num1, num2)
+    }
+    else if (operator == '/') {
+        return divide(num1, num2)
+    }
+}
