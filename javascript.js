@@ -2,7 +2,7 @@ let num1;
 let num2;
 let operator;
 let digitPressed = false;
-let prevAns;
+
 
 
 // Create event callbacks for each button. Use Event delegation and switch statements. Update display
@@ -10,6 +10,7 @@ let digits = document.querySelector('#digitButtons');
 let operatorDiv = document.querySelector('#operators');
 let display = document.querySelector('#display');
 let currNums = display.textContent;
+let decimalBtn = document.querySelector('.decimal');
 
 
 digits.addEventListener('click', (event) => {
@@ -138,54 +139,129 @@ digits.addEventListener('click', (event) => {
             }
             display.textContent = currNums;
             break;
+
+        case '.':
+            if (digitPressed == false) {
+                currNums = '0.';
+                // set to true
+                digitPressed = true;
+            }
+            else {
+                currNums = currNums + '.';
+            }
+            display.textContent = currNums;
+            decimalBtn.disabled = true;
+            break;
     }
 })
 
 operatorDiv.addEventListener('click', (event) => {
     let target = event.target;
-    // if there is an operator already defined and the equal sign wasn't pressed, evaluate those 2 numbers first, then set num1 equal to that answer
-    // should i move this logic to each case in the switch statement?
-    if (operator !== undefined) {
-        console.log('hi!')
-        num2 = display.textContent;
-        display.textContent = operate(Number(num1), Number(num2), operator);
-        digitPressed = false;
-    }
-    // console.log(display.textContent);
+    
     switch (target.textContent) {
          
         // Store number that's in the display as num1
         
         case '+':
+            if (operator !== undefined & digitPressed == true) {
+                // if there is an operator already defined and the equal sign wasn't pressed, evaluate those 2 numbers first
+                num2 = display.textContent;
+                display.textContent = num1 = operate(Number(num1), Number(num2), operator);
+                operator = '+';
+                digitPressed = false;
+            }
+
+            else if (operator !== undefined & digitPressed == false) {
+                // if the user presses an operator button consecutively, just change operator
+                operator = '+';
+                display.textContent = String(num1) + '+';
+            }
+
+            else {
+                operator = '+';
+                num1 = display.textContent;
+                display.textContent = display.textContent + '+';
+                digitPressed = false; 
+            }
+            decimalBtn.disabled = false;
             
-            operator = '+';
-            num1 = display.textContent;
-            
-            display.textContent = display.textContent + '+';
-            digitPressed = false;
             
             break;
 
         case '-':
-            operator = '-';
-            num1 = display.textContent;
-            display.textContent = display.textContent + '-';
-            digitPressed = false;
+            if (operator !== undefined & digitPressed == true) {
+                num2 = display.textContent;
+                display.textContent = num1 = operate(Number(num1), Number(num2), operator);
+                operator = '-';
+                digitPressed = false;
+            }
+
+            else if (operator !== undefined & digitPressed == false) {
+                // if the user presses an operator button consecutively, just change operator
+                operator = '-';
+                display.textContent = String(num1) + '-';
+
+            }
+
+            else {
+                operator = '-';
+                num1 = display.textContent;
+                display.textContent = display.textContent + '-';
+                digitPressed = false;
+            }
+            decimalBtn.disabled = false;
+            
 
             break;
 
         case '*':
-            operator = '*';
-            num1 = display.textContent;
-            display.textContent = display.textContent + 'x';
-            digitPressed = false;
+            if (operator !== undefined & digitPressed == true) {
+                console.log('hi!')
+                num2 = display.textContent;
+                display.textContent = num1 = operate(Number(num1), Number(num2), operator);
+                operator = '*';
+                digitPressed = false;
+            }
+
+            else if (operator !== undefined & digitPressed == false) {
+                // if the user presses an operator button consecutively, just change operator
+                operator = '*';
+                display.textContent = String(num1) + 'x';
+            }
+
+            else {
+                operator = '*';
+                num1 = display.textContent;
+                display.textContent = display.textContent + 'x';
+                digitPressed = false;
+            }
+            decimalBtn.disabled = false;
+            
             break;
 
         case '/':
-            operator = '/';
-            num1 = display.textContent;
-            display.textContent = display.textContent + '/';
-            digitPressed = false;
+            if (operator !== undefined & digitPressed == true) {
+                console.log('hi!')
+                num2 = display.textContent;
+                display.textContent = num1 = operate(Number(num1), Number(num2), operator);
+                operator = '/';
+                digitPressed = false;
+            }
+
+            else if (operator !== undefined & digitPressed == false) {
+                // if the user presses an operator button consecutively, just change operator
+                operator = '/';
+                display.textContent = String(num1) + '/';
+            }
+
+            else {
+                operator = '/';
+                num1 = display.textContent;
+                display.textContent = display.textContent + '/';
+                digitPressed = false;
+            }
+            decimalBtn.disabled = false;
+            
             break;
 
         case '=':
@@ -196,11 +272,16 @@ operatorDiv.addEventListener('click', (event) => {
             else {
                 // extract num2 from display
                 num2 = display.textContent;
+                // console.log('num1:',num1);
+                // console.log('num2:',num2);
+                // console.log('operator:',operator);
+
                 // populate display with answer
                 display.textContent = operate(Number(num1), Number(num2), operator);
                 //after function call, makes num1, num2, operator undefined
                 num1 = num2 = operator = undefined;
                 digitPressed = false;
+                decimalBtn.disabled = false;
             }
             break;
 
@@ -208,6 +289,19 @@ operatorDiv.addEventListener('click', (event) => {
             display.textContent = '0';
             num1 = num2 = operator = undefined;
             digitPressed = false;
+            decimalBtn.disabled = false;
+            break;
+
+        case 'BACK':
+            currDisp = display.textContent;
+            if (currDisp.length-1 == 0) {
+                display.textContent = 0;
+                digitPressed = false;
+            }
+            else {
+                display.textContent = currDisp.slice(0,-1);
+            }
+            
             break;
 
     }
@@ -216,17 +310,23 @@ operatorDiv.addEventListener('click', (event) => {
 // Functions for add, subtract, multiply, and divide
 // Add
 function add(num1, num2) {
-    return num1 + num2;
+    result = num1 + num2;
+    // round result to 2 decimal places
+    return Math.round(result * 100)/100;
 }
 
 // Subtract
 function subtract(num1, num2) {
-    return num1 - num2;
+    result = num1 - num2;
+    // round result to 2 decimal places
+    return Math.round(result * 100)/100;
 }
 
 // Multiply
 function multiply(num1, num2) {
-    return num1 * num2;
+    result = num1 * num2;
+    // round result to 2 decimal places
+    return Math.round(result * 100)/100;
 }
 
 // Divide
@@ -235,7 +335,9 @@ function divide(num1, num2) {
         return "Don't divide by 0!"
     }
     else {
-        return num1/num2;
+        result = num1/num2;
+        // round result to 2 decimal places
+        return Math.round(result * 100)/100;
     }
 }
 
