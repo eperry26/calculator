@@ -1,5 +1,5 @@
 This is a calculator made from scratch using javascript, hmtl, and css!
-
+Check it out here at this link: https://eperry26.github.io/calculator/
 The basic operations it can execute are: addition, subtraction, multiplications, and division.
 Operations can be mixed, for example: 12 + 5 - 2.
 
